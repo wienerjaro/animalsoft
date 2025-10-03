@@ -22,7 +22,6 @@ dj-database-url = "^2.1"
 redis = "^5.0"
 
 [tool.poetry.group.dev.dependencies]
-pre-commit = "^3.7"
 black = "^24.4"
 ruff = "^0.4"
 mypy = "^1.10"
@@ -41,6 +40,8 @@ target-version = ["py312"]
 [tool.ruff]
 target-version = "py312"
 line-length = 88
+
+[tool.ruff.lint]
 select = ["E", "F", "I", "B", "C90", "UP"]
 ignore = ["B904"]
 
@@ -50,6 +51,10 @@ check_untyped_defs = true
 warn_unused_ignores = true
 plugins = ["mypy_django_plugin.main"]
 
+[tool.django-stubs]
+django_settings_module = "rss_feeder.settings"
+strict_settings = true
+
 [[tool.mypy.overrides]]
-module = "feedparser.*"
+module = ["celery.*", "decouple.*", "feedparser.*"]
 ignore_missing_imports = true

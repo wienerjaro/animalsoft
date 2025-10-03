@@ -4,6 +4,8 @@ Management command: manually enqueue RSS fetch tasks.
 
 from __future__ import annotations
 
+from typing import Any
+
 from django.core.management.base import BaseCommand, CommandParser
 
 from news.tasks import fetch_all_feeds
@@ -20,7 +22,7 @@ class Command(BaseCommand):
             help="Run fetch synchronously instead of enqueuing background tasks",
         )
 
-    def handle(self, *, now: bool, **options: dict[str, any]) -> None:
+    def handle(self, *, now: bool, **options: Any) -> None:
         """Execute command."""
         if now:
             fetch_all_feeds()

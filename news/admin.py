@@ -4,26 +4,50 @@ Admin configuration for RSS sources, articles and digests.
 
 from __future__ import annotations
 
-from django.contrib import admin
-from django.db.models import QuerySet
+from django.contrib import admin, messages
+from django.http import HttpResponseRedirect
+from django.urls import path, reverse
 from django.utils.html import format_html
 
 from .models import Article, Digest, DigestArticle, NewsSource
+from .tasks import fetch_all_feeds
 
 
 @admin.register(NewsSource)
 class NewsSourceAdmin(admin.ModelAdmin):
-    """Admin for RSS sources."""
-
-    list_display = ("name", "rss_url", "active", "article_count")
+    list_display = ("name", "rss_url", "active", "article_count", "pull_feeds_button")
     list_filter = ("active",)
     search_fields = ("name", "rss_url")
     ordering = ["name"]
+    readonly_fields = ("pull_feeds_button",)
 
     @admin.display(description="Articles")
     def article_count(self, obj: NewsSource) -> int:
-        """Return number of articles for this source."""
         return obj.articles.count()
+
+    @admin.display(description="")
+    def pull_feeds_button(self, obj: NewsSource) -> str:
+        url = reverse("admin:pull_feeds")
+        return format_html(
+            '<a class="button" href="{url}">Pull feeds now</a>',
+            url=url,
+        )
+
+    def get_urls(self):
+        urls = super().get_urls()
+        custom = [
+            path(
+                "pull-feeds/",
+                self.admin_site.admin_view(self.pull_feeds),
+                name="pull_feeds",
+            ),
+        ]
+        return custom + urls
+
+    def pull_feeds(self, request):
+        fetch_all_feeds.delay()
+        self.message_user(request, "RSS feeds queued for fetching.", messages.SUCCESS)
+        return HttpResponseRedirect(reverse("admin:news_newssource_changelist"))
 
 
 @admin.register(Article)

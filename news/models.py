@@ -10,9 +10,12 @@ from django.urls import reverse
 
 class NewsSource(models.Model):
     """RSS source that can be activated or paused."""
+
     name = models.CharField(max_length=120, help_text="Short name for the feed")
     rss_url = models.URLField(unique=True, help_text="Full URL to the RSS feed")
-    active = models.BooleanField(default=True, help_text="Fetch articles from this source")
+    active = models.BooleanField(
+        default=True, help_text="Fetch articles from this source"
+    )
 
     class Meta:
         ordering = ["name"]
@@ -28,9 +31,14 @@ class NewsSource(models.Model):
 
 class Article(models.Model):
     """Single article pulled from an RSS feed."""
-    source = models.ForeignKey(NewsSource, on_delete=models.CASCADE, related_name="articles")
+
+    source = models.ForeignKey(
+        NewsSource, on_delete=models.CASCADE, related_name="articles"
+    )
     title = models.CharField(max_length=250)
-    link = models.URLField(unique=True, help_text="Canonical article URL (duplicate guard)")
+    link = models.URLField(
+        unique=True, help_text="Canonical article URL (duplicate guard)"
+    )
     published = models.DateTimeField()
     summary = models.TextField(blank=True, help_text="Short description from RSS")
 
@@ -48,6 +56,7 @@ class Article(models.Model):
 
 class Digest(models.Model):
     """Editorial collection of articles (manual curating)."""
+
     name = models.CharField(max_length=120, help_text="Public name of the digest")
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -65,7 +74,10 @@ class Digest(models.Model):
 
 class DigestArticle(models.Model):
     """Through-model: which articles belong to a digest."""
-    digest = models.ForeignKey(Digest, on_delete=models.CASCADE, related_name="digest_articles")
+
+    digest = models.ForeignKey(
+        Digest, on_delete=models.CASCADE, related_name="digest_articles"
+    )
     article = models.ForeignKey(Article, on_delete=models.CASCADE)
 
     class Meta:

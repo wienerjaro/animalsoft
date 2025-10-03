@@ -1,50 +1,19 @@
-# RSS Feeder
+# RSS Feeder – curated article digests
 
-Curate internal article digests from RSS sources.
+Django + Celery + Docker Compose stack.  
+Seed, migrate, run – **one command**.
 
-## Stack
-- Python 3.12
-- Django 5.x
-- PostgreSQL
-- Redis
-- Celery
-- Poetry
-- Docker & Docker Compose
+## Features
+- Add / manage RSS news sources via Django admin  
+- Automatic article fetching every 15 min (Celery Beat) + manual button  
+- Idempotent tasks – no duplicate articles (link-based guard)  
+- Create editorial digests and pick articles through admin UI  
+- Full Docker Compose setup (PostgreSQL, Redis, worker, beat)
 
-## Quick Start
+## One-command start
 ```bash
-# clone repo
-git clone &lt;url&gt; && cd rss_feeder
-
-# env
-cp .env.example .env
-
-# run
-docker compose up -d --build
-
-# migrate & user
-docker compose exec web python manage.py migrate
-docker compose exec web python manage.py createsuperuser
-```
-
-Visit http://localhost:8000/admin and add RSS sources.
-
-## Management
-```bash
-# fetch articles manually
-docker compose exec web python manage.py fetch_articles
-
-# run worker / beat locally
-poetry install
-poetry run celery -A rss_feeder worker -l info
-poetry run celery -A rss_feeder beat -l info
-```
-
-## Testing & Quality
-```bash
-poetry run pre-commit run --all
-poetry run pytest
-```
-
-## License
-MIT – see LICENSE file.
+git clone https://github.com/wienerjaro/animalsoft.git
+cd rss_feeder
+./install-stack.sh   # installs Docker, Python 3.12, Poetry (Ubuntu/Debian)
+./start.sh           # builds & runs full stack
+# http://localhost:8000/admin (admin/admin)

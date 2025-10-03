@@ -7,7 +7,6 @@ Tasks are idempotent – re-running does not create duplicate articles.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Optional
 
 import feedparser
 from celery import shared_task
@@ -41,9 +40,18 @@ def fetch_single_feed(source_id: int) -> None:
             continue
 
         # use feed date or now
-        pub_struct: Optional[tuple[int, ...]] = entry.get("published_parsed")
+        pub_struct: tuple[int, ...] | None = entry.get("published_parsed")
         published = (
-            timezone.make_aware(datetime(*pub_struct[:6]))
+            timezone.make_aware(
+                datetime(
+                    pub_struct[0],
+                    pub_struct[1],
+                    pub_struct[2],
+                    pub_struct[3],
+                    pub_struct[4],
+                    pub_struct[5],
+                )
+            )
             if pub_struct
             else timezone.now()
         )

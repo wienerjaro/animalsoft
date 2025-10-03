@@ -18,29 +18,27 @@ services:
   web:
     build: .
     restart: unless-stopped
-    command: python manage.py runserver 0.0.0.0:8000
-    volumes:
-      - .:/app
-    ports:
-      - "8000:8000"
+    command: ["/app/.venv/bin/python", "manage.py", "runserver", "0.0.0.0:8000"]
+    ports: ["8000:8000"]
     env_file: [.env]
     depends_on: [db, redis]
+    # žiadny mount .:/app – kód je už v obrazu
 
   celery:
     build: .
     restart: unless-stopped
-    command: celery -A rss_feeder worker -l info
-    volumes: [.:/app]
+    command: ["/app/.venv/bin/celery", "-A", "rss_feeder", "worker", "-l", "info"]
     env_file: [.env]
     depends_on: [db, redis]
+    # žiadny mount
 
   beat:
     build: .
     restart: unless-stopped
-    command: celery -A rss_feeder beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
-    volumes: [.:/app]
+    command: ["/app/.venv/bin/celery", "-A", "rss_feeder", "beat", "-l", "info", "--scheduler", "django_celery_beat.schedulers:DatabaseScheduler"]
     env_file: [.env]
     depends_on: [db, redis]
+    # žiadny mount
 
 volumes:
   pgdata:

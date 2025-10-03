@@ -13,10 +13,13 @@ down: ## Stop all services
 	docker compose down
 
 migrate: ## Run migrations
-	docker compose exec web python manage.py migrate
+	docker compose exec web /app/.venv/bin/python manage.py migrate
 
 superuser: ## Create superuser
-	docker compose exec web python manage.py createsuperuser
+	docker compose exec web /app/.venv/bin/python manage.py createsuperuser
+
+seed: ## Seed initial RSS feeds
+	docker compose exec web /app/.venv/bin/python manage.py seed_feeds
 
 lint: ## Run ruff + black
 	poetry run ruff check .
